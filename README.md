@@ -94,6 +94,9 @@ esptool.py --chip esp32s3 -b 460800 write_flash 0x0 galaxymind-nerdoctaxe-gamma-
 ### Rollback to official firmware
 Flash the official NerdOCTAXE-γ release from [shufps/ESP-Miner-NerdQAxePlus](https://github.com/shufps/ESP-Miner-NerdQAxePlus/releases) via OTA (esp-miner + www) or the official web flasher. **Warning:** official firmware re-enables all phases; a unit with a dead phase will fault again.
 
+## ⚠️ Disclaimer — not responsible for damage
+This firmware is provided **"AS IS", without warranty of any kind**, as stated in sections 15–16 of the GPL-3.0 license. **Use it at your own risk.** Galaxy Mind and the contributors are **not responsible for any damage** to your miner, power supply, property or anything else, or for lost mining income. Installing custom firmware **may void your manufacturer's warranty**, and flashing any firmware **can brick a device** if it is interrupted or the wrong image is used. Running hardware with a failed regulator phase is inherently riskier than running a healthy unit. If you are not comfortable with that, use the official firmware.
+
 ---
 
 ## Building
