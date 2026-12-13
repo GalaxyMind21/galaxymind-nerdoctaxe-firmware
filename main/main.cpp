@@ -280,8 +280,10 @@ extern "C" void app_main(void)
 
 
     // when a username is configured we will continue with startup and start mining
-    const char *username = Config::nvs_config_get_string(NVS_CONFIG_STRATUM_USER, NULL); // TODO
-    if (username) {
+    // Galaxy Mind: if no pool user is configured (e.g. the user cleared it), stay out of mining mode
+    // (setup AP stays available) instead of hashing to an upstream default wallet.
+    const char *username = Config::getStratumUser();
+    if (username && username[0] != '\0') {
         // wifi is connected, switch the AP off
         wifi_softap_off();
 

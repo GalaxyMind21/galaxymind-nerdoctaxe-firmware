@@ -60,7 +60,7 @@ menu "Stratum Configuration"
 
     config STRATUM_URL
         string "Stratum Address"
-        default "public-pool.io"
+        default "hydrapool.operationbitcoin.io"
         help
             The example will connect to this Stratum pool address.
 
@@ -73,7 +73,7 @@ menu "Stratum Configuration"
 
     config STRATUM_USER
         string "Stratum username"
-        default "bc1q7n70rumyv6lvu8avpml0c3uggvssfu52egum3q.nerdqaxe"
+        default "galaxymind.nerdoctaxe"
         help
             Stratum user to use with pool
 

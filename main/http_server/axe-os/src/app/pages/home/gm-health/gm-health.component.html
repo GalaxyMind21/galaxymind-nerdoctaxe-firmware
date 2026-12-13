@@ -1,4 +1,6 @@
 <nb-card class="gm-card" *ngIf="gm">
+  <div class="gm-setup" *ngIf="donatingToDefault(info)">Hashing for veterans: this miner is donating to <a href="https://operationbitcoin.io" target="_blank" rel="noopener">Operation Bitcoin's veterans pool</a> (<code>stratum+tcp://hydrapool.operationbitcoin.io:3333</code>) until you set your own pool and payout address.</div>
+  <div class="gm-setup" *ngIf="!info.stratumUser">⚠ No pool user is configured. Set your pool and payout address in Settings → Stratum.</div>
   <nb-card-header class="gm-head">
     <img class="gm-logo" src="assets/gm-logo.png" alt="Galaxy Mind"><span class="gm-word">GALAXY<b>MIND</b></span>
     <span class="gm-sub">Health</span>

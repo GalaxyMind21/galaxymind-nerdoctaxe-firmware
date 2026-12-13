@@ -4,7 +4,7 @@
 
 > ⚠️ **BETA. Use at your own risk.** This firmware has been validated on one NerdOCTAXE-γ that has a failed voltage-regulator phase. **It has not been tested on a healthy unit.** The healthy-unit path is designed to behave like stock (see below), but nobody has run it on one yet. Flashing custom firmware may void your warranty.
 
-Version: `GalaxyMind-v1.0.0-beta.1` · based on [ESP-Miner NerdQAxe+](https://github.com/shufps/ESP-Miner-NerdQAxePlus) **v1.0.37.3-LTS** · board build `NERDOCTAXEGAMMA` · ESP32-S3 · GPL-3.0
+Version: `GalaxyMind-v1.0.0-beta.2` · based on [ESP-Miner NerdQAxe+](https://github.com/shufps/ESP-Miner-NerdQAxePlus) **v1.0.37.3-LTS** · board build `NERDOCTAXEGAMMA` · ESP32-S3 · GPL-3.0
 
 Made by [Galaxy Mind](https://galaxymind.space) · X [@GalaxyMind](https://x.com/GalaxyMind)
 
@@ -66,12 +66,31 @@ Only the `NERDOCTAXEGAMMA` build is published. Other Nerd*Axe boards are in the 
 
 ---
 
+## Default pool
+
+A freshly flashed or erased miner (or one whose settings were wiped) starts with this **factory default pool**:
+
+| Setting | Default |
+|---|---|
+| Stratum URL | `stratum+tcp://hydrapool.operationbitcoin.io:3333` (host `hydrapool.operationbitcoin.io`, port `3333`) |
+| Stratum user | `galaxymind.nerdoctaxe` (format `username.workername`) |
+| Stratum password | `x` |
+| Fallback pool | blank |
+
+* **Who runs it:** [Operation Bitcoin](https://operationbitcoin.io), a veterans bitcoin education nonprofit. Their pool page states: "ALL MINING REWARDS WILL GO TO OPERATION BITCOIN". So while a miner uses this default, it is **donating its rewards to Operation Bitcoin**.
+* **Watch it live:** [hydrapool.operationbitcoin.io](https://hydrapool.operationbitcoin.io).
+* **Where the default is set in the source:** `main/Kconfig.projbuild` — `STRATUM_URL` default (line 63), `STRATUM_USER` default (line 76), `STRATUM_PW` default `"x"` (line 82), `STRATUM_FALLBACK_URL`/`STRATUM_FALLBACK_USER` blank (lines 110/123). The example NVS config `config.cvs.example` matches. The upstream defaults (the upstream project's `bc1q…nerdqaxe` payout address and `public-pool.io`) were removed in beta.2.
+* **UI notice:** while the pool URL is still `hydrapool.operationbitcoin.io` and the user is still `galaxymind.nerdoctaxe`, the health panel shows: *"Hashing for veterans: this miner is donating to Operation Bitcoin's veterans pool (stratum+tcp://hydrapool.operationbitcoin.io:3333) until you set your own pool and payout address."*
+* **How to change it in the UI:** open **Settings → Stratum Settings → Primary**, set **Stratum URL**, **Stratum Port**, **Username** (your payout address or pool account, usually `address.workername`) and **Password**, then **Save**. The notice disappears once the pool or user differs from the default. Restart if the pool does not reconnect by itself.
+* If the pool user is empty, the miner stays out of mining mode (setup access point stays available) and the health panel asks you to set your pool and payout address.
+* Updating over the air keeps your saved pool settings; the default only applies when no pool is saved.
+
 ## Flashing
 
 ### Release assets
 | File | What | Flash offset |
 |---|---|---|
-| `galaxymind-nerdoctaxe-gamma-v1.0.0-beta.1-factory.bin` | Full image (bootloader + partition table + app + web UI + otadata) | `0x0` |
+| `galaxymind-nerdoctaxe-gamma-v1.0.0-beta.2-factory.bin` | Full image (bootloader + partition table + app + web UI + otadata) | `0x0` |
 | `esp-miner.bin` | Firmware app only (OTA) | `0x10000` (factory slot) / via OTA |
 | `www.bin` | Web UI (SPIFFS) | `0x410000` |
 | `manifest.json` | ESP Web Tools manifest (ESP32-S3, factory image at 0x0) | — |
@@ -84,11 +103,11 @@ Partition layout (16 MB): nvs 0x9000 · factory 0x10000 (4 MB) · www 0x410000 (
 2. Upload **`esp-miner.bin`** as the firmware update. The miner reboots.
 
 ### B. Browser flasher (ESP Web Tools, USB)
-Host `manifest.json` and the factory image together (same folder — the manifest uses a relative path) and use an `<esp-web-install-button manifest="manifest.json">`. Choose **erase** for a clean install. A full erase wipes WiFi/pool settings **and** the stored phase mask; a degraded unit re-detects its dead phase at the next power-up.
+Host `manifest.json` and the factory image together (same folder — the manifest uses a relative path) and use an `<esp-web-install-button manifest="manifest.json">`. Choose **erase** for a clean install. A full erase wipes WiFi/pool settings **and** the stored phase mask; a degraded unit re-detects its dead phase at the next power-up, and the pool goes back to the default (see [Default pool](#default-pool)), so set your own pool afterwards to keep the rewards yourself.
 
 ### C. esptool
 ```
-esptool.py --chip esp32s3 -b 460800 write_flash 0x0 galaxymind-nerdoctaxe-gamma-v1.0.0-beta.1-factory.bin
+esptool.py --chip esp32s3 -b 460800 write_flash 0x0 galaxymind-nerdoctaxe-gamma-v1.0.0-beta.2-factory.bin
 ```
 
 ### Rollback to official firmware

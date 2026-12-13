@@ -46,6 +46,11 @@ export class GmHealthComponent {
       error: () => { this.busy = false; this.msg = 'Update failed (OTP enabled? use Settings).'; },
     });
   }
+  // Galaxy Mind factory default: Operation Bitcoin veterans pool (all rewards go to Operation Bitcoin)
+  donatingToDefault(info: any): boolean {
+    const url = String(info?.stratumURL || '').toLowerCase();
+    return url.includes('hydrapool.operationbitcoin.io') && String(info?.stratumUser || '') === 'galaxymind.nerdoctaxe';
+  }
   toggleGovernor() {
     this.patch({ gmGovEnabled: !this.gm?.governor?.enabled }, 'Governor setting saved.');
   }

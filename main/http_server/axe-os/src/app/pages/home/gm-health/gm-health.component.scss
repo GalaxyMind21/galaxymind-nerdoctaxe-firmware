@@ -31,3 +31,5 @@ button { align-self: flex-start; margin-top: .35rem; }
 @keyframes gm-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .gm-logo { animation: none; } }
 .gm-fans { display: flex; gap: .5rem; flex-wrap: wrap; font-size: .75rem; }
+.gm-setup { padding: .6rem 1rem; background: rgba(247,147,26,.18); border-bottom: 1px solid #F7931A; color: #FFD79A; font-weight: 600; font-size: .85rem; }
+.gm-setup a { color: #FFB347; text-decoration: underline; }
