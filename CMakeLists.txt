@@ -42,6 +42,6 @@ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 
 
 # Galaxy Mind firmware version (base: ESP-Miner NerdQAxe+ v1.0.37.3-LTS)
-set(PROJECT_VER "GalaxyMind-v1.0.0-beta.2")
+set(PROJECT_VER "GalaxyMind-v1.0.0-beta.3")
 project(esp-miner)
 

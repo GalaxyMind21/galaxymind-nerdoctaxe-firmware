@@ -24,6 +24,40 @@ void on_screen_loaded(lv_event_t * e)
     driver->setScreenAnimationRunning(false);
 }
 
+// Galaxy Mind: spinning logo (same slow spin as the web UI)
+static void gm_spin_cb(void *obj, int32_t v)
+{
+    lv_img_set_angle((lv_obj_t *) obj, (int16_t) v);
+}
+
+static lv_obj_t *gm_spinning_logo(lv_obj_t *parent, const lv_img_dsc_t *src, lv_coord_t x, lv_coord_t y, uint32_t period_ms)
+{
+    lv_obj_t *img = lv_img_create(parent);
+    lv_img_set_src(img, src);
+    lv_obj_set_pos(img, x, y);
+    lv_img_set_pivot(img, src->header.w / 2, src->header.h / 2);
+    lv_img_set_antialias(img, true);
+    lv_anim_t a;
+    lv_anim_init(&a);
+    lv_anim_set_var(&a, img);
+    lv_anim_set_exec_cb(&a, gm_spin_cb);
+    lv_anim_set_values(&a, 0, 3600);
+    lv_anim_set_time(&a, period_ms);
+    lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
+    lv_anim_start(&a);
+    return img;
+}
+
+static lv_obj_t *gm_label(lv_obj_t *parent, const char *txt, lv_coord_t x, lv_coord_t y, uint32_t color, const lv_font_t *font)
+{
+    lv_obj_t *l = lv_label_create(parent);
+    lv_label_set_text(l, txt);
+    lv_obj_set_pos(l, x, y);
+    lv_obj_set_style_text_color(l, lv_color_hex(color), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(l, font, LV_PART_MAIN | LV_STATE_DEFAULT);
+    return l;
+}
+
 ///////////////////// SCREENS ////////////////////
 
 void UI::splash1ScreenInit(void)
@@ -38,6 +72,9 @@ void UI::splash1ScreenInit(void)
     lv_obj_set_align(ui_imgSplash1, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_imgSplash1, LV_OBJ_FLAG_ADV_HITTEST);  /// Flags
     lv_obj_clear_flag(ui_imgSplash1, LV_OBJ_FLAG_SCROLLABLE); /// Flags
+
+    // Galaxy Mind spinning logo over the splash glow
+    gm_spinning_logo(ui_Splash1, &ui_img_gm_logo_96_png, 20, 37, 4000);
 
     // lv_obj_add_event_cb(ui_Splash1, ui_event_Splash1, LV_EVENT_ALL, NULL);
 
@@ -264,6 +301,8 @@ void UI::miningScreenInit(void)
     lv_obj_set_style_text_opa(ui_lbASIC, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_lbASIC, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_lbASIC, &ui_font_OpenSansBold14, LV_PART_MAIN | LV_STATE_DEFAULT);
+    // Galaxy Mind spinning logo next to the wordmark
+    gm_spinning_logo(ui_MiningScreen, &ui_img_gm_logo_28_png, 16, 33, 12000);
     lv_obj_add_event_cb(ui_MiningScreen, on_screen_loaded, LV_EVENT_SCREEN_LOADED, m_display);
 
     // lv_obj_add_event_cb(ui_MiningScreen, ui_event_MiningScreen, LV_EVENT_ALL, NULL);
@@ -692,6 +731,60 @@ void UI::powerOffScreenInit(void)
 
 
 
+void UI::healthScreenInit(void)
+{
+    ui_HealthScreen = lv_obj_create(NULL);
+    lv_obj_clear_flag(ui_HealthScreen, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_bg_color(ui_HealthScreen, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_HealthScreen, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    gm_spinning_logo(ui_HealthScreen, &ui_img_gm_logo_28_png, 8, 6, 12000);
+    gm_label(ui_HealthScreen, "SYSTEM HEALTH", 44, 12, 0xF0F0F0, &ui_font_OpenSansBold14);
+
+    ui_lbHStatus = lv_label_create(ui_HealthScreen);
+    lv_label_set_text(ui_lbHStatus, "ALL GOOD");
+    lv_obj_align(ui_lbHStatus, LV_ALIGN_TOP_RIGHT, -8, 9);
+    lv_obj_set_style_text_font(ui_lbHStatus, &ui_font_OpenSansBold13, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_lbHStatus, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_lbHStatus, lv_color_hex(0xF7931A), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_lbHStatus, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_hor(ui_lbHStatus, 7, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_pad_ver(ui_lbHStatus, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_lbHStatus, 4, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    lv_obj_t *line = lv_obj_create(ui_HealthScreen);
+    lv_obj_remove_style_all(line);
+    lv_obj_set_size(line, 320, 2);
+    lv_obj_set_pos(line, 0, 39);
+    lv_obj_set_style_bg_color(line, lv_color_hex(0xF7931A), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(line, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    const uint32_t keyc = 0x9A9A9A, valc = 0xF0F0F0;
+    gm_label(ui_HealthScreen, "PHASES", 10, 48, keyc, &ui_font_OpenSansBold13);
+    gm_label(ui_HealthScreen, "GOVERNOR", 10, 70, keyc, &ui_font_OpenSansBold13);
+    gm_label(ui_HealthScreen, "RESTARTS", 10, 92, keyc, &ui_font_OpenSansBold13);
+    gm_label(ui_HealthScreen, "TEMPS", 10, 114, keyc, &ui_font_OpenSansBold13);
+    ui_lbHPhase = gm_label(ui_HealthScreen, "--", 92, 47, valc, &ui_font_OpenSansBold14);
+    ui_lbHGov = gm_label(ui_HealthScreen, "--", 92, 69, valc, &ui_font_OpenSansBold14);
+    ui_lbHRestart = gm_label(ui_HealthScreen, "--", 92, 91, valc, &ui_font_OpenSansBold14);
+    ui_lbHTemps = gm_label(ui_HealthScreen, "--", 92, 113, valc, &ui_font_OpenSansBold14);
+
+    gm_label(ui_HealthScreen, "VR", 10, 142, 0xF7931A, &ui_font_OpenSansBold13);
+    ui_barHVR = lv_bar_create(ui_HealthScreen);
+    lv_obj_set_size(ui_barHVR, 196, 10);
+    lv_obj_set_pos(ui_barHVR, 36, 146);
+    lv_bar_set_range(ui_barHVR, 0, 100);
+    lv_bar_set_value(ui_barHVR, 0, LV_ANIM_OFF);
+    lv_obj_set_style_bg_color(ui_barHVR, lv_color_hex(0x2A2A2A), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_barHVR, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_barHVR, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_barHVR, lv_color_hex(0xF7931A), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_barHVR, 3, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    ui_lbHVR = gm_label(ui_HealthScreen, "-- / -- C", 240, 142, 0xF0F0F0, &ui_font_OpenSansBold13);
+
+    lv_obj_add_event_cb(ui_HealthScreen, on_screen_loaded, LV_EVENT_SCREEN_LOADED, m_display);
+}
+
 void UI::destroyQRScreen() {
 }
 
@@ -806,6 +899,7 @@ void UI::init(Board* board, DisplayDriver *display)
     settingsScreenInit();
     bTCScreenInit();
     globalStatsScreenInit();
+    healthScreenInit();
     // ui_LogScreen_init();
 
     lv_disp_load_scr(ui_Splash1);

@@ -81,6 +81,7 @@ class DisplayDriver {
         SettingsScreen,
         BTCScreen,
         GlobalStats,
+        Health,
         ShowQR,
         PowerOff,
         NOP
@@ -190,7 +191,8 @@ class DisplayDriver {
     void miningScreen();                                            // Switch to the mining screen
     void updateIpAddress(const char *ipAddressStr);                 // Update the displayed IP address
     void showFoundBlockOverlay();
-    void updateGlobalState(int pool);                               // Update the global state on the display
+    void updateGlobalState(int pool);
+    void updateHealth();                                            // Galaxy Mind health screen                               // Update the global state on the display
     void updateCurrentSettings(int pool);                           // Update the current settings screen
     void refreshScreen();                                           // Refresh the display
     void logMessage(const char *message);                           // Log a message to the display

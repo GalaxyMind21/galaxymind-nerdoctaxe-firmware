@@ -21,6 +21,8 @@ LV_FONT_DECLARE(ui_font_vt323_21);
 #define TDISPLAYS3_LVGL_TICK_PERIOD_MS 30
 
 LV_IMG_DECLARE(ui_img_found_block_png);
+LV_IMG_DECLARE(ui_img_gm_logo_96_png);
+LV_IMG_DECLARE(ui_img_gm_logo_28_png);
 
 class DisplayDriver;
 
@@ -81,6 +83,15 @@ protected:
     lv_obj_t *ui_lblhighFee = nullptr;
     lv_obj_t *ui_qrScreen = nullptr;
     lv_obj_t *ui_PowerOffScreen = nullptr;
+    // Galaxy Mind health screen
+    lv_obj_t *ui_HealthScreen = nullptr;
+    lv_obj_t *ui_lbHStatus = nullptr;
+    lv_obj_t *ui_lbHPhase = nullptr;
+    lv_obj_t *ui_lbHGov = nullptr;
+    lv_obj_t *ui_lbHRestart = nullptr;
+    lv_obj_t *ui_lbHTemps = nullptr;
+    lv_obj_t *ui_barHVR = nullptr;
+    lv_obj_t *ui_lbHVR = nullptr;
 
     Board* m_board;
     Theme* m_theme;
@@ -115,6 +126,7 @@ public:
     void bTCScreenInit(void);
     void globalStatsScreenInit(void);
     void powerOffScreenInit(void);
+    void healthScreenInit(void);
 
     void showErrorOverlay(const char *error_message, uint32_t error_code);
     void hideErrorOverlay();

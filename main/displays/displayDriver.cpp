@@ -24,6 +24,7 @@
 
 #include "nvs_config.h"
 #include "displayDriver.h"
+#include "gm_health.h"
 
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
 
@@ -353,6 +354,11 @@ bool DisplayDriver::enterState(UiState s, int64_t now)
         enableLvglAnimations(true);
         safe_screen_change(m_ui->ui_GlobalStats, LV_SCR_LOAD_ANIM_MOVE_LEFT, 350, 0);
         break;
+    case UiState::Health:
+        ESP_LOGI(TAG, "enter state health");
+        enableLvglAnimations(true);
+        safe_screen_change(m_ui->ui_HealthScreen, LV_SCR_LOAD_ANIM_MOVE_LEFT, 350, 0);
+        break;
     case UiState::ShowQR:
         ESP_LOGI(TAG, "enter qr state");
         enableLvglAnimations(true);
@@ -409,10 +415,18 @@ void DisplayDriver::updateState(int64_t now, bool btn1Press, bool btn2Press, boo
             break;
         }
         if (btn1Press) {
-            APIs_FETCHER.enableFetching();
-            enterState(UiState::SettingsScreen, now);
+            enterState(UiState::Health, now);
         } else {
             enterState(UiState::Mining, now);
+        }
+        break;
+    case UiState::Health:
+        if (ledControl(btn1Press, btn2Press)) {
+            break;
+        }
+        if (btn1Press) {
+            APIs_FETCHER.enableFetching();
+            enterState(UiState::SettingsScreen, now);
         }
         break;
     case UiState::SettingsScreen:
@@ -996,11 +1010,88 @@ void DisplayDriver::updateGlobalState(int pool)
     updateBTCprice();
     updateGlobalMiningStats();
 
+    updateHealth();
+
     Board *board = SYSTEM_MODULE.getBoard();
     uint16_t vcore = (int) (board->getVout() * 1000.0f);
     snprintf(strData, sizeof(strData), "%umV", vcore);
     lv_label_set_text(m_ui->ui_lbVcore, strData); // Update label
 }
+
+// Galaxy Mind health screen (called with the LVGL mutex held)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wformat-truncation"
+void DisplayDriver::updateHealth()
+{
+    if (m_ui->ui_HealthScreen == NULL)
+        return;
+    char buf[64];
+    Board *board = SYSTEM_MODULE.getBoard();
+
+    // VRM phases
+    int n = GM::numPhases();
+    uint8_t act = GM::activePhaseMask();
+    uint8_t all = (n > 0 && n < 8) ? (uint8_t) ((1u << n) - 1u) : 0;
+    uint8_t dis = all & (uint8_t) ~act;
+    if (n <= 0) {
+        snprintf(buf, sizeof(buf), "n/a");
+    } else if (!dis) {
+        snprintf(buf, sizeof(buf), "%d/%d active - all OK", n, n);
+    } else {
+        int cnt = 0, first = -1;
+        char list[24] = "";
+        size_t off = 0;
+        for (int i = 0; i < n; i++) {
+            if (dis & (1u << i)) {
+                if (first < 0) first = i;
+                off += snprintf(list + off, sizeof(list) - off, "%s%d", cnt ? "," : "", i + 1);
+                cnt++;
+                if (off >= sizeof(list)) break;
+            }
+        }
+        snprintf(buf, sizeof(buf), "Phase%s %s bypassed (%d/%d)", cnt > 1 ? "s" : "", list, n - cnt, n);
+    }
+    lv_label_set_text(m_ui->ui_lbHPhase, buf);
+    lv_obj_set_style_text_color(m_ui->ui_lbHPhase, lv_color_hex(dis ? 0xF7931A : 0xF0F0F0), LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    // heat governor
+    GM::GovState &g = GM::gov();
+    if (!GM::govEnabled()) {
+        snprintf(buf, sizeof(buf), "Off - %d MHz", board->getAsicFrequency());
+    } else if (g.steps <= 0) {
+        snprintf(buf, sizeof(buf), "Normal - %d MHz / %d mV", board->getAsicFrequency(), board->getAsicVoltageMillis());
+    } else {
+        snprintf(buf, sizeof(buf), "Throttled %d/%d - %d MHz", g.steps, g.maxSteps, g.effFreq);
+    }
+    lv_label_set_text(m_ui->ui_lbHGov, buf);
+    lv_obj_set_style_text_color(m_ui->ui_lbHGov, lv_color_hex(g.steps > 0 ? 0xFF5A1F : 0xF0F0F0), LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    // auto restarts
+    snprintf(buf, sizeof(buf), "Fault %lu  Stall %lu  Total %lu", (unsigned long) GM::faultRestarts(),
+             (unsigned long) GM::stallRestarts(), (unsigned long) GM::totalAutoRestarts());
+    lv_label_set_text(m_ui->ui_lbHRestart, buf);
+
+    // temps
+    float asic = POWER_MANAGEMENT_MODULE.getChipTempMax();
+    float vr = POWER_MANAGEMENT_MODULE.getVRTemp();
+    int vrLimit = Config::getFanOverheatTemp(1);
+    snprintf(buf, sizeof(buf), "ASIC %.0f C   VR %.0f C", asic, vr);
+    lv_label_set_text(m_ui->ui_lbHTemps, buf);
+    snprintf(buf, sizeof(buf), "%.0f / %d C", vr, vrLimit);
+    lv_label_set_text(m_ui->ui_lbHVR, buf);
+    int pct = vrLimit > 0 ? (int) (vr * 100.0f / vrLimit) : 0;
+    if (pct < 0) pct = 0;
+    if (pct > 100) pct = 100;
+    lv_bar_set_value(m_ui->ui_barHVR, pct, LV_ANIM_OFF);
+    lv_obj_set_style_bg_color(m_ui->ui_barHVR, lv_color_hex(pct >= 92 ? 0xFF3B1F : 0xF7931A), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+
+    // status pill
+    const char *st = "ALL GOOD";
+    if (g.steps > 0) st = "THROTTLED";
+    else if (dis) st = "DEGRADED - HASHING";
+    lv_label_set_text(m_ui->ui_lbHStatus, st);
+}
+#pragma GCC diagnostic pop
 
 void DisplayDriver::updateIpAddress(const char *ip_address_str)
 {
