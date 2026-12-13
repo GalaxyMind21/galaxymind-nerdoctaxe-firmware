@@ -1,0 +1,33 @@
+$gm-a: #F7931A;
+$gm-b: #FFB347;
+.gm-card { border: 1px solid rgba(247, 147, 26, .55); background: linear-gradient(135deg, rgba(18,17,15,.92), rgba(43,26,20,.85)); color: #FFF6E8; }
+.gm-head { display: flex; align-items: center; gap: .6rem; }
+.gm-word { font-weight: 300; letter-spacing: .18em; background: linear-gradient(90deg, $gm-a, $gm-b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gm-word b { font-weight: 800; }
+.gm-sub { opacity: .8; }
+.gm-beta { font-size: .65rem; text-transform: uppercase; padding: 0 .4rem; border-radius: 1rem; border: 1px solid $gm-b; color: $gm-b; }
+.gm-ver { margin-left: auto; font-size: .75rem; opacity: .6; }
+.gm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+.gm-tile { display: flex; flex-direction: column; gap: .25rem; }
+.gm-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; opacity: .65; }
+.gm-label.mt { margin-top: .4rem; }
+.gm-val { font-size: 1.15rem; font-weight: 600; small { font-weight: 400; opacity: .6; } }
+.gm-note { font-size: .8rem; }
+.gm-note.dim { opacity: .55; }
+.gm-note.warn, .warnt { color: #f59e0b; }
+.good { color: #22c55e; }
+.gm-phases { display: flex; gap: .3rem; }
+.gm-ph { width: 1.7rem; height: 1.7rem; border-radius: .35rem; display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 700; background: rgba(34,197,94,.2); border: 1px solid #22c55e; }
+.gm-ph.off { background: rgba(239,68,68,.15); border-color: #ef4444; color: #ef4444; text-decoration: line-through; }
+.gm-bar { height: .4rem; border-radius: .2rem; background: rgba(127,127,127,.25); overflow: hidden; }
+.gm-bar i { display: block; height: 100%; background: linear-gradient(90deg, $gm-a, $gm-b); }
+.gm-bar i.warn { background: #f59e0b; }
+.gm-bar i.crit { background: #ef4444; }
+.gm-events { max-height: 6.5rem; overflow-y: auto; font-size: .72rem; }
+.gm-ev code { opacity: .6; }
+button { align-self: flex-start; margin-top: .35rem; }
+.gm-msg { margin-top: .6rem; font-size: .8rem; color: $gm-b; }
+.gm-logo { width: 28px; height: 28px; border-radius: 50%; animation: gm-spin 24s linear infinite; }
+@keyframes gm-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gm-logo { animation: none; } }
+.gm-fans { display: flex; gap: .5rem; flex-wrap: wrap; font-size: .75rem; }

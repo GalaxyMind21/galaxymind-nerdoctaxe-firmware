@@ -1,0 +1,59 @@
+<nb-card class="gm-card" *ngIf="gm">
+  <nb-card-header class="gm-head">
+    <img class="gm-logo" src="assets/gm-logo.png" alt="Galaxy Mind"><span class="gm-word">GALAXY<b>MIND</b></span>
+    <span class="gm-sub">Health</span>
+    <span class="gm-beta">beta</span>
+    <span class="gm-ver">{{ info.version }}</span>
+  </nb-card-header>
+  <nb-card-body>
+    <div class="gm-grid">
+      <div class="gm-tile">
+        <div class="gm-label">VRM phases</div>
+        <div class="gm-phases">
+          <span *ngFor="let p of phases()" class="gm-ph" [class.off]="p.off" [title]="p.off ? 'disabled (dead phase)' : 'active'">{{ p.n }}</span>
+        </div>
+        <div class="gm-note" [class.warn]="gm.phases.degraded">{{ gm.phases.status }}</div>
+        <div class="gm-label mt" *ngIf="gm.fans?.length">Fans</div>
+        <div class="gm-fans">
+          <span *ngFor="let f of gm.fans">Fan {{ f.ch + 1 }}: <ng-container *ngIf="f.tach; else notach">{{ f.rpm }} rpm</ng-container><ng-template #notach><span class="dim">no tach</span></ng-template> ({{ f.perc }}%)</span>
+        </div>
+      </div>
+
+      <div class="gm-tile">
+        <div class="gm-label">VR temp</div>
+        <div class="gm-val">{{ info.vrTemp | number:'1.0-1' }}°C <small>/ {{ gm.vrLimit }}°C</small></div>
+        <div class="gm-bar"><i [style.width.%]="pct(info.vrTemp, gm.vrLimit)" [ngClass]="level(info.vrTemp, gm.vrLimit, gm.governor.margin)"></i></div>
+        <div class="gm-label mt">ASIC temp</div>
+        <div class="gm-val">{{ info.temp | number:'1.0-1' }}°C <small>/ {{ gm.asicLimit }}°C</small></div>
+        <div class="gm-bar"><i [style.width.%]="pct(info.temp, gm.asicLimit)" [ngClass]="level(info.temp, gm.asicLimit, gm.governor.margin)"></i></div>
+      </div>
+
+      <div class="gm-tile">
+        <div class="gm-label">Thermal governor</div>
+        <div class="gm-val">
+          <span *ngIf="!gm.governor.enabled">Off</span>
+          <span *ngIf="gm.governor.enabled && gm.governor.steps === 0" class="good">Full speed</span>
+          <span *ngIf="gm.governor.enabled && gm.governor.steps > 0" class="warnt">Throttled −{{ gm.governor.steps }}</span>
+        </div>
+        <div class="gm-note">{{ gm.governor.effectiveFrequency }} MHz · {{ gm.governor.effectiveVoltage }} mV
+          <span *ngIf="gm.governor.effectiveFrequency !== info.frequency">(target {{ info.frequency }} / {{ info.coreVoltage }})</span></div>
+        <div class="gm-note">Throttles {{ gm.governor.throttles }} · releases {{ gm.governor.releases }} · starts at limit −{{ gm.governor.margin }}°C</div>
+        <div class="gm-note dim">{{ gm.governor.last }}</div>
+        <button nbButton size="tiny" status="primary" [disabled]="busy" (click)="toggleGovernor()">{{ gm.governor.enabled ? 'Turn off' : 'Turn on' }}</button>
+      </div>
+
+      <div class="gm-tile">
+        <div class="gm-label">Recovery</div>
+        <div class="gm-note">Auto-restarts (since power-on): {{ gm.autoRestarts }}</div>
+        <div class="gm-note">Stall watchdog: {{ gm.stallMinutes ? gm.stallMinutes + ' min' : 'off' }}</div>
+        <div class="gm-note">Boot #{{ gm.bootCount }} · last reset: {{ info.lastResetReason }}</div>
+        <div class="gm-events" *ngIf="gm.events?.length; else noev">
+          <div *ngFor="let e of gm.events" class="gm-ev"><b>{{ e.type }}</b> boot {{ e.boot }} &#64; {{ fmtUptime(e.uptime) }} <code>{{ hex(e.code) }}</code></div>
+        </div>
+        <ng-template #noev><div class="gm-note dim">No faults recorded.</div></ng-template>
+        <button nbButton size="tiny" ghost status="basic" [disabled]="busy" (click)="redetect()">Re-detect phases</button>
+      </div>
+    </div>
+    <div class="gm-msg" *ngIf="msg">{{ msg }}</div>
+  </nb-card-body>
+</nb-card>
