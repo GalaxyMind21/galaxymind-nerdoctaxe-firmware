@@ -486,9 +486,9 @@ static void updTask(void *)
         if (s_wantCheck) { doChk = true; s_wantCheck = false; }
         if (s_wantInstall) { doInst = true; s_wantInstall = false; }
         UNLOCK();
-        if (!doChk && !doInst && esp_timer_get_time() >= next && optCheck()) doChk = true;
-        if (!doChk && !doInst && esp_timer_get_time() >= next) { // disabled: just push the timer
-            LOCK(); s_nextCheckUs = esp_timer_get_time() + (int64_t) MIN_INTERVAL_S * 1000000; UNLOCK();
+        if (!doChk && !doInst && esp_timer_get_time() >= next) { // timer due (single time read, no race)
+            if (optCheck()) doChk = true;
+            else { LOCK(); s_nextCheckUs = esp_timer_get_time() + (int64_t) MIN_INTERVAL_S * 1000000; UNLOCK(); } // checks disabled
         }
         if (doChk) {
             doCheck();
