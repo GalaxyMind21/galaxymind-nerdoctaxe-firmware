@@ -61,6 +61,10 @@ Boards with the older 4-phase **TPS53647** regulator are detected at runtime (VR
 * **Automatic install** is available as an opt-in toggle (default **off**).
 * The updater only knows about `GalaxyMind-v…` release tags in `GalaxyMind21/galaxymind-nerdoctaxe-firmware`. It **never offers or downloads stock or upstream firmware** (which would re-enable the dead phase). The old upstream-style "update from GitHub" endpoint was removed.
 * API: `GET /api/gm/update` (status), `POST /api/gm/update/check`, `POST /api/gm/update/install`, `PATCH /api/gm/update` (`enabled`, `includePrereleases`, `autoInstall`). Install and settings changes need your OTP when OTP is enabled.
+![Update banner on the dashboard](docs/images/ui-update-banner.png)
+
+![Galaxy Mind updates card in Settings](docs/images/ui-update-card.png)
+
 * Prefer a feed? Watch releases at https://github.com/GalaxyMind21/galaxymind-nerdoctaxe-firmware/releases.atom.
 
 ---
