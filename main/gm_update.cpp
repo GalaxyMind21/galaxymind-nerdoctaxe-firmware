@@ -172,7 +172,8 @@ static esp_err_t evt(esp_http_client_event_t *e)
 
 static bool urlAllowed(const char *u)
 {
-    return u && (strncasecmp(u, "https://api.github.com/repos/GalaxyMind21/", 43) == 0 ||
+    static const char API_PFX[] = "https://api.github.com/repos/GalaxyMind21/";
+    return u && (strncasecmp(u, API_PFX, sizeof(API_PFX) - 1) == 0 ||
                  strncasecmp(u, GM_UPDATE_DL_PREFIX, strlen(GM_UPDATE_DL_PREFIX)) == 0);
 }
 
@@ -273,7 +274,7 @@ static void doCheck()
 
     const char *cur = esp_app_get_description()->version;
     bool pre = optPre();
-    Latest best;
+    static Latest best, l; // only the update task touches these (keeps the task stack small)
     bool have = false;
     for (JsonObject r : doc.as<JsonArray>()) {
         if (r["draft"] | false) continue;
@@ -282,7 +283,7 @@ static void doCheck()
         const char *tag = r["tag_name"] | "";
         int cmpCur = 0;
         if (!GMU::compareTags(tag, cur, &cmpCur) || cmpCur <= 0) continue; // only Galaxy Mind tags, only newer
-        Latest l;
+        l = Latest();
         strlcpy(l.tag, tag, sizeof(l.tag));
         strlcpy(l.published, r["published_at"] | "", sizeof(l.published));
         strlcpy(l.url, r["html_url"] | "", sizeof(l.url));
@@ -304,7 +305,7 @@ static void doCheck()
     LOCK();
     s_lastCheckUs = esp_timer_get_time();
     if (have) { s_latest = best; s_state = St::AVAILABLE; }
-    else { s_latest = Latest(); s_state = St::UPTODATE; }
+    else { s_latest.tag[0] = 0; s_state = St::UPTODATE; }
     UNLOCK();
     ESP_LOGI(TAG, "check done: %s", have ? best.tag : "up to date");
 }
@@ -342,7 +343,8 @@ static void hex(const unsigned char *h, char out[65])
 
 static void doInstall()
 {
-    LOCK(); Latest L = s_latest; bool avail = (s_state == St::AVAILABLE); s_installErr[0] = 0; s_progress = 0; UNLOCK();
+    static Latest L;
+    LOCK(); L = s_latest; bool avail = (s_state == St::AVAILABLE); s_installErr[0] = 0; s_progress = 0; UNLOCK();
     if (!avail || !L.tag[0]) { installFail("no update available"); return; }
     if (!wifiUp()) { installFail("no network"); return; }
     LOCK(); s_installRunning = true; UNLOCK();
@@ -510,7 +512,7 @@ static void updTask(void *)
 void GMU::start()
 {
     if (s_task) return;
-    xTaskCreate(updTask, "gm_update", 10240, NULL, 1, &s_task);
+    xTaskCreate(updTask, "gm_update", 12288, NULL, 1, &s_task);
 }
 bool GMU::requestCheck()
 {
