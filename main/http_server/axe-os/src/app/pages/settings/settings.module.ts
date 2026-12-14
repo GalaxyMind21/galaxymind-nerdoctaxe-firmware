@@ -7,6 +7,7 @@ import { EditModule } from '../edit/edit.module';
 import { NbSpinnerModule } from '@nebular/theme';
 import { NbProgressBarModule } from '@nebular/theme';
 import { I18nModule } from '../../@i18n/i18n.module';
+import { GmUpdateModule } from '../../components/gm-update/gm-update.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
@@ -28,6 +29,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     FormsModule,
     ReactiveFormsModule,
     NbTooltipModule,
+    GmUpdateModule,
   ]
 })
 export class SettingsModule { }

@@ -1,0 +1,22 @@
+$a: #F7931A;
+$b: #FFB347;
+.gmu-banner { border: 1px solid rgba(247, 147, 26, .7); background: linear-gradient(90deg, rgba(247,147,26,.18), rgba(43,26,20,.85)); border-radius: .5rem; padding: .6rem .9rem; margin-bottom: 1rem; color: #FFF6E8; }
+.gmu-row { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+.gmu-dot { width: .7rem; height: .7rem; border-radius: 50%; background: $a; box-shadow: 0 0 0 0 rgba(247,147,26,.7); animation: gmu-pulse 1.8s infinite; }
+.gmu-text { flex: 1 1 260px; display: flex; flex-direction: column; gap: .1rem; }
+.gmu-sub { font-size: .75rem; opacity: .7; }
+.gmu-pre { font-size: .6rem; text-transform: uppercase; padding: 0 .35rem; border-radius: 1rem; border: 1px solid $b; color: $b; margin-left: .3rem; }
+.gmu-err { color: #ef4444; font-size: .8rem; }
+.gmu-bar { height: .45rem; border-radius: .25rem; background: rgba(127,127,127,.3); overflow: hidden; margin-top: .5rem; }
+.gmu-bar i { display: block; height: 100%; background: linear-gradient(90deg, $a, $b); transition: width .6s; }
+.gmu-notes { white-space: pre-wrap; font-size: .75rem; max-height: 14rem; overflow-y: auto; margin: .6rem 0 0; padding: .5rem; background: rgba(0,0,0,.35); border-radius: .35rem; color: inherit; }
+.gmu-card { border: 1px solid rgba(247,147,26,.45); }
+.gmu-badge { float: right; font-size: .7rem; text-transform: uppercase; padding: .1rem .5rem; border-radius: 1rem; border: 1px solid rgba(127,127,127,.6); }
+.gmu-badge.on { border-color: $a; color: $a; }
+.gmu-kv { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; font-size: .85rem; span { opacity: .7; } }
+.gmu-latest { margin: .6rem 0; padding: .5rem .6rem; border-radius: .4rem; background: rgba(247,147,26,.1); border: 1px solid rgba(247,147,26,.4); }
+.gmu-actions { display: flex; gap: .6rem; margin: .7rem 0; }
+nb-checkbox { display: block; margin: .35rem 0; }
+.gmu-hint { display: block; opacity: .65; margin-top: .6rem; }
+.gmu-msg { margin-top: .5rem; color: $b; font-size: .8rem; }
+@keyframes gmu-pulse { 70% { box-shadow: 0 0 0 .5rem rgba(247,147,26,0); } 100% { box-shadow: 0 0 0 0 rgba(247,147,26,0); } }

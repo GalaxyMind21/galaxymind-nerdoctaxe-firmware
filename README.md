@@ -4,7 +4,7 @@
 
 > ⚠️ **BETA. Use at your own risk.** This firmware has been validated on one NerdOCTAXE-γ that has a failed voltage-regulator phase. **It has not been tested on a healthy unit.** The healthy-unit path is designed to behave like stock (see below), but nobody has run it on one yet. Flashing custom firmware may void your warranty.
 
-Version: `GalaxyMind-v1.0.0-beta.2` · based on [ESP-Miner NerdQAxe+](https://github.com/shufps/ESP-Miner-NerdQAxePlus) **v1.0.37.3-LTS** · board build `NERDOCTAXEGAMMA` · ESP32-S3 · GPL-3.0
+Version: `GalaxyMind-v1.0.0-beta.3` · based on [ESP-Miner NerdQAxe+](https://github.com/shufps/ESP-Miner-NerdQAxePlus) **v1.0.37.3-LTS** · board build `NERDOCTAXEGAMMA` · ESP32-S3 · GPL-3.0
 
 Made by [Galaxy Mind](https://galaxymind.space) · X [@GalaxyMind](https://x.com/GalaxyMind)
 
@@ -43,10 +43,25 @@ Boards with the older 4-phase **TPS53647** regulator are detected at runtime (VR
 * Overheat shutdowns are **never** auto-recovered.
 * A persisted event log (last 12: phase changes, faults, stalls, overheat) is shown in the UI.
 
-### 4. UI
-* Galaxy Mind orange-and-black theme (default dark theme), slowly rotating Galaxy Mind logo (honours `prefers-reduced-motion`).
+### 4. UI and on-device screen
+* **New in beta.3: Galaxy Mind theme on the miner's LCD.** Orange-and-black screens, a **spinning Galaxy Mind logo** on boot (96 px, one turn every 4 s) and on the mining screen (28 px, one turn every 12 s), and a new **System Health** screen (phases, governor, restarts, temperatures, VR bar) in the button cycle.
+
+  | Boot (spinning logo) | Mining | System Health |
+  |---|---|---|
+  | ![Boot screen with spinning logo](docs/images/lcd-boot-spin.gif) | ![Mining screen](docs/images/lcd-mining.png) | ![System Health screen](docs/images/lcd-health.png) |
+
+* Galaxy Mind orange-and-black web theme (default dark theme), slowly rotating Galaxy Mind logo (honours `prefers-reduced-motion`).
 * **Health panel** on the dashboard: VRM phase map, VR/ASIC temps vs. their limits, governor state and actions, fan tach per channel ("no tach" when a fan/tach isn't present), restart and fault history.
-* In-app "update from GitHub" points to this repository's releases.
+* **Settings → Galaxy Mind updates** and a dashboard banner (see below).
+
+### 5. Stays up to date: get our fixes in one click (new in beta.3)
+* The miner checks **this repository's GitHub releases** at boot (after about 90 s) and then every 12 to 24 hours. **Check now** is in *Settings → Galaxy Mind updates*. Pre-releases are included while we are in beta (switch in the same card).
+* When a newer release exists, the dashboard shows **"Update available: vX → vY"** with the release notes and an **Install update** button.
+* The installer downloads `esp-miner.bin` and `www.bin` from the release over HTTPS, and installs them only if the size, the **SHA-256 from the release's `SHA256SUMS` asset** and the firmware's embedded version string/project name all match. The firmware goes into the inactive OTA slot, so the previous firmware stays on the miner as a fallback; **your settings (pool, tuning, dead-phase mask) are kept**.
+* **Automatic install** is available as an opt-in toggle (default **off**).
+* The updater only knows about `GalaxyMind-v…` release tags in `GalaxyMind21/galaxymind-nerdoctaxe-firmware`. It **never offers or downloads stock or upstream firmware** (which would re-enable the dead phase). The old upstream-style "update from GitHub" endpoint was removed.
+* API: `GET /api/gm/update` (status), `POST /api/gm/update/check`, `POST /api/gm/update/install`, `PATCH /api/gm/update` (`enabled`, `includePrereleases`, `autoInstall`). Install and settings changes need your OTP when OTP is enabled.
+* Prefer a feed? Watch releases at https://github.com/GalaxyMind21/galaxymind-nerdoctaxe-firmware/releases.atom.
 
 ---
 
@@ -90,15 +105,16 @@ A freshly flashed or erased miner (or one whose settings were wiped) starts with
 ### Release assets
 | File | What | Flash offset |
 |---|---|---|
-| `galaxymind-nerdoctaxe-gamma-v1.0.0-beta.2-factory.bin` | Full image (bootloader + partition table + app + web UI + otadata) | `0x0` |
+| `galaxymind-nerdoctaxe-gamma-v1.0.0-beta.3-factory.bin` | Full image (bootloader + partition table + app + web UI + otadata) | `0x0` |
 | `esp-miner.bin` | Firmware app only (OTA) | `0x10000` (factory slot) / via OTA |
 | `www.bin` | Web UI (SPIFFS) | `0x410000` |
 | `manifest.json` | ESP Web Tools manifest (ESP32-S3, factory image at 0x0) | — |
-| `SHA256SUMS` | Checksums | — |
+| `SHA256SUMS` | SHA-256 checksums (also used by the built-in updater) | — |
 
 Partition layout (16 MB): nvs 0x9000 · factory 0x10000 (4 MB) · www 0x410000 (3 MB) · ota_0 0x710000 · ota_1 0xb10000 · otadata 0xf10000.
 
-### A. OTA from AxeOS (keeps your settings)
+### A. Update from AxeOS (keeps your settings)
+**Easiest (beta.3 and later):** *Settings → Galaxy Mind updates → Install update*. Or manual:
 1. *System → Update*: upload **`www.bin`** as the web-UI update first.
 2. Upload **`esp-miner.bin`** as the firmware update. The miner reboots.
 
@@ -107,7 +123,7 @@ Host `manifest.json` and the factory image together (same folder — the manifes
 
 ### C. esptool
 ```
-esptool.py --chip esp32s3 -b 460800 write_flash 0x0 galaxymind-nerdoctaxe-gamma-v1.0.0-beta.2-factory.bin
+esptool.py --chip esp32s3 -b 460800 write_flash 0x0 galaxymind-nerdoctaxe-gamma-v1.0.0-beta.3-factory.bin
 ```
 
 ### Rollback to official firmware
@@ -128,6 +144,7 @@ idf.py -DBUILD_WEB=OFF build      # produces build/esp-miner.bin and build/www.b
 
 ## API additions
 `GET /api/system/info` → `galaxymind` object (phases, governor, limits, fans, stall watchdog, autoRestarts, bootCount, events).
+Update channel: `GET/PATCH /api/gm/update`, `POST /api/gm/update/check`, `POST /api/gm/update/install`.
 `PATCH /api/system` → `gmGovEnabled`, `gmGovMargin`, `gmGovHysteresis`, `gmStallMinutes`, `gmPhaseDisable`, `gmPhaseRedetect`.
 
 ## Safety
@@ -136,4 +153,4 @@ idf.py -DBUILD_WEB=OFF build      # produces build/esp-miner.bin and build/www.b
 * No warranty. GPL-3.0 "AS IS".
 
 ## Credits and license
-GPL-3.0 — see [LICENSE](LICENSE). Based on the work of the ESP-Miner / Bitaxe (OSMU: @skot, @ben, @jhonny), NerdAxe (@BitMaker) and NerdQAxe+/NerdOCTAXE (@shufps and contributors) projects. The original upstream readme is kept as [README.upstream.md](README.upstream.md). Galaxy Mind changes are in `main/gm_health.*`, `main/boards/drivers/TPS53667.*`, `main/boards/nerdqaxeplus.*`, `main/tasks/power_management_task.*`, `main/http_server/handler_system.cpp` and the `gm-health` UI component.
+GPL-3.0 — see [LICENSE](LICENSE). Based on the work of the ESP-Miner / Bitaxe (OSMU: @skot, @ben, @jhonny), NerdAxe (@BitMaker) and NerdQAxe+/NerdOCTAXE (@shufps and contributors) projects. The original upstream readme is kept as [README.upstream.md](README.upstream.md). Galaxy Mind changes are in `main/gm_health.*`, `main/gm_update.*` (update channel), `main/boards/drivers/TPS53667.*`, `main/boards/nerdqaxeplus.*`, `main/tasks/power_management_task.*`, `main/http_server/handler_system.cpp` and the `gm-health` UI component.

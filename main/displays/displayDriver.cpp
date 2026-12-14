@@ -1088,7 +1088,7 @@ void DisplayDriver::updateHealth()
     // status pill
     const char *st = "ALL GOOD";
     if (g.steps > 0) st = "THROTTLED";
-    else if (dis) st = "DEGRADED - HASHING";
+    else if (dis) st = "DEGRADED";
     lv_label_set_text(m_ui->ui_lbHStatus, st);
 }
 #pragma GCC diagnostic pop

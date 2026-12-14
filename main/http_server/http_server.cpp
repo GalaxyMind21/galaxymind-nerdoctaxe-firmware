@@ -16,6 +16,7 @@
 #include "handler_swarm.h"
 #include "handler_system.h"
 #include "handler_ota.h"
+#include "gm_update.h"
 #include "handler_restart.h"
 #include "handler_shutdown.h"
 #include "handler_file.h"
@@ -283,21 +284,15 @@ esp_err_t start_rest_server(void * pvParameters)
     httpd_uri_t ws = {.uri = "/api/ws", .method = HTTP_GET, .handler = echo_handler, .user_ctx = NULL, .is_websocket = true};
     httpd_register_uri_handler(http_server, &ws);
 
-    httpd_uri_t update_post_ota_from_url = {
-        .uri = "/api/system/OTA/github", .method = HTTP_POST, .handler = POST_OTA_update_from_url, .user_ctx = NULL};
-    httpd_register_uri_handler(http_server, &update_post_ota_from_url);
-
-    httpd_uri_t update_get_ota_status = {
-        .uri = "/api/system/OTA/github", .method = HTTP_GET, .handler = GET_OTA_status, .user_ctx = NULL};
-    httpd_register_uri_handler(http_server, &update_get_ota_status);
-
-    httpd_uri_t update_ota_github_options_uri = {
-        .uri = "/api/system/OTA/github",
-        .method = HTTP_OPTIONS,
-        .handler = handle_options_request,
-        .user_ctx = NULL
-    };
-    httpd_register_uri_handler(http_server, &update_ota_github_options_uri);
+    // Galaxy Mind update channel (checks Galaxy Mind GitHub releases only)
+    httpd_uri_t gm_update_get = {.uri = "/api/gm/update", .method = HTTP_GET, .handler = GET_gm_update, .user_ctx = NULL};
+    httpd_register_uri_handler(http_server, &gm_update_get);
+    httpd_uri_t gm_update_patch = {.uri = "/api/gm/update", .method = HTTP_PATCH, .handler = PATCH_gm_update, .user_ctx = NULL};
+    httpd_register_uri_handler(http_server, &gm_update_patch);
+    httpd_uri_t gm_update_check = {.uri = "/api/gm/update/check", .method = HTTP_POST, .handler = POST_gm_update_check, .user_ctx = NULL};
+    httpd_register_uri_handler(http_server, &gm_update_check);
+    httpd_uri_t gm_update_install = {.uri = "/api/gm/update/install", .method = HTTP_POST, .handler = POST_gm_update_install, .user_ctx = NULL};
+    httpd_register_uri_handler(http_server, &gm_update_install);
 
     if (enter_recovery) {
         /* Make default route serve Recovery */

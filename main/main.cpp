@@ -1,4 +1,5 @@
 #include "gm_health.h"
+#include "gm_update.h"
 #include "esp_app_desc.h"
 #include <string.h>
 
@@ -51,7 +52,6 @@ HashrateMonitor HASHRATE_MONITOR;
 
 StratumManager *STRATUM_MANAGER = nullptr;
 APIsFetcher APIs_FETCHER;
-FactoryOTAUpdate FACTORY_OTA_UPDATER;
 
 DiscordAlerter discordAlerter;
 
@@ -315,7 +315,7 @@ extern "C" void app_main(void)
         xTaskCreate(influx_task, "influx", 8192, NULL, 1, NULL);
         xTaskCreatePSRAM(APIs_FETCHER.taskWrapper, "apis ticker", 8192, (void *) &APIs_FETCHER, 5, NULL);
         xTaskCreatePSRAM(wifi_monitor_task, "wifi monitor", 4096, NULL, 1, NULL);
-        xTaskCreate(FACTORY_OTA_UPDATER.taskWrapper, "ota updater", 8192, (void *) &FACTORY_OTA_UPDATER, 1, NULL);
+        GMU::start(); // Galaxy Mind update channel
         xTaskCreate(StratumManager::taskWrapper, "stratum manager", 8192, (void *) STRATUM_MANAGER, 5, NULL);
 
         if (board->hasHashrateCounter()) {

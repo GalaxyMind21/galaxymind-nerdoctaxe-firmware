@@ -8,6 +8,7 @@
 
 <div class="fill-colors">
   <div *ngIf="info$ | async as info; else loading">
+    <app-gm-update mode="banner"></app-gm-update>
     <app-gm-health [info]="info"></app-gm-health>
     <div *ngIf="!info.shutdown; else shutdown">
       <!-- Chart (full width, top) -->

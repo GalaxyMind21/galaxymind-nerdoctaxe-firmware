@@ -1,0 +1,61 @@
+<!-- banner: only when an update exists or one is installing -->
+<div class="gmu-banner" *ngIf="mode === 'banner' && visible && st">
+  <div class="gmu-row">
+    <span class="gmu-dot"></span>
+    <div class="gmu-text">
+      <ng-container *ngIf="!installing; else busyTpl">
+        <b>Update available:</b> {{ short(st.current) }} → <b>{{ short(st.latest?.tag) }}</b>
+        <span class="gmu-pre" *ngIf="st.latest?.prerelease">beta</span>
+        <span class="gmu-sub">Stays up to date: get our fixes in one click. Your settings are kept.</span>
+      </ng-container>
+      <ng-template #busyTpl>
+        <b>{{ stepLabel() }}</b>
+        <span class="gmu-sub" *ngIf="st.install.step !== 'error'">Do not unplug the miner.</span>
+        <span class="gmu-err" *ngIf="st.install.error"> {{ st.install.error }}</span>
+      </ng-template>
+    </div>
+    <button nbButton size="small" status="warning" (click)="showNotes = !showNotes" *ngIf="!installing && st.latest?.notes">What's new</button>
+    <button nbButton size="small" status="primary" (click)="install()" *ngIf="!installing">Install update</button>
+  </div>
+  <div class="gmu-bar" *ngIf="installing"><i [style.width.%]="st.install.progress"></i></div>
+  <pre class="gmu-notes" *ngIf="showNotes && st.latest?.notes">{{ st.latest?.notes }}</pre>
+  <div class="gmu-err" *ngIf="msg">{{ msg }}</div>
+</div>
+
+<!-- card: always shown on the Settings page -->
+<nb-card *ngIf="mode === 'card'" class="gmu-card">
+  <nb-card-header>
+    <span>Galaxy Mind updates</span>
+    <span class="gmu-badge" [class.on]="available">{{ available ? 'update available' : (st?.state === 'checking' ? 'checking…' : 'up to date') }}</span>
+  </nb-card-header>
+  <nb-card-body *ngIf="st; else loadingTpl">
+    <div class="gmu-kv"><span>Installed</span><b>{{ short(st.current) }}</b></div>
+    <div class="gmu-kv"><span>Source</span><b>github.com/{{ st.repo }} (releases)</b></div>
+    <div class="gmu-kv"><span>Last check</span><b>{{ ago(st.lastCheckAgoSec) }}</b></div>
+    <div class="gmu-kv" *ngIf="st.state === 'error'"><span>Last result</span><b class="gmu-err">{{ st.error }}</b></div>
+
+    <div class="gmu-latest" *ngIf="available">
+      <div><b>{{ short(st.latest?.tag) }}</b> <span class="gmu-pre" *ngIf="st.latest?.prerelease">beta</span> <small>published {{ st.latest?.published | date }}</small></div>
+      <button nbButton ghost size="tiny" (click)="showNotes = !showNotes" *ngIf="st.latest?.notes">{{ showNotes ? 'Hide' : 'Show' }} release notes</button>
+      <pre class="gmu-notes" *ngIf="showNotes">{{ st.latest?.notes }}</pre>
+    </div>
+
+    <div class="gmu-actions">
+      <button nbButton size="small" status="basic" (click)="checkNow()" [disabled]="busy || installing || st.state === 'checking'">Check now</button>
+      <button nbButton size="small" status="primary" (click)="install()" *ngIf="available" [disabled]="installing">Install update</button>
+    </div>
+
+    <div class="gmu-progress" *ngIf="installing || st.install.error">
+      <div class="gmu-bar"><i [style.width.%]="st.install.progress"></i></div>
+      <div>{{ stepLabel() }} <span *ngIf="installing">{{ st.install.progress }}%</span> <span class="gmu-err" *ngIf="st.install.error">{{ st.install.error }}</span></div>
+    </div>
+
+    <hr />
+    <nb-checkbox [checked]="st.enabled" (checkedChange)="setOpt('enabled', $event)">Check for updates automatically (at boot, then every 12 to 24 hours)</nb-checkbox>
+    <nb-checkbox [checked]="st.includePrereleases" (checkedChange)="setOpt('includePrereleases', $event)">Include pre-releases (beta)</nb-checkbox>
+    <nb-checkbox [checked]="st.autoInstall" (checkedChange)="setOpt('autoInstall', $event)">Install updates automatically (off by default)</nb-checkbox>
+    <small class="gmu-hint">Updates are downloaded over HTTPS from Galaxy Mind's GitHub releases only, and checked against a published SHA-256 checksum before they are installed. Your settings are kept, and the previous firmware stays on the miner as a fallback.</small>
+    <div class="gmu-msg" *ngIf="msg">{{ msg }}</div>
+  </nb-card-body>
+  <ng-template #loadingTpl><nb-card-body>Loading…</nb-card-body></ng-template>
+</nb-card>

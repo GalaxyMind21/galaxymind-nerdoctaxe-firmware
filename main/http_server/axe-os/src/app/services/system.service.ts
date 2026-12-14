@@ -8,7 +8,6 @@ import { IAlertSettings } from '../models/IAlertSettings';
 import { AsicInfo } from '../models/IAsicInfo';
 import { environment } from '../../environments/environment';
 import { IInfluxDB } from '../models/IInfluxDB';
-import { IUpdateStatus } from '../models/IUpdateStatus';
 import { HttpHeaders } from '@angular/common/http';
 
 const defaultInfo: ISystemInfo = {
@@ -296,22 +295,6 @@ export class SystemService {
   public performWWWOTAUpdate(file: File | Blob, totp?: string) {
     return this.otaUpdate(file, `/api/system/OTAWWW`, totp);
   }
-
-  // GitHub One-Click OTA
-  public performGithubOTAUpdate(url: string, keepConfig: boolean, totp?: string) {
-    const headers: Record<string, string> = {};
-    if (totp) headers['X-TOTP'] = totp;
-
-    return this.httpClient.post('/api/system/OTA/github', { url, keep_config: keepConfig }, {
-      responseType: 'text',
-      headers,
-    });
-  }
-
-  public getGithubOTAStatus() {
-    return this.httpClient.get('/api/system/OTA/github') as Observable<IUpdateStatus>;
-  }
-
 
   public getSwarmInfo(uri: string = ''): Observable<{ ip: string }[]> {
     return this.httpClient.get(`${uri}/api/swarm/info`) as Observable<{ ip: string }[]>;

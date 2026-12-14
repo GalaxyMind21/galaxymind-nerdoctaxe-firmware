@@ -7,6 +7,7 @@ import { SystemService } from '../../services/system.service';
 import { GaugeModule } from '../../components/gauge/gauge.module';
 import { PipesModule} from '../../pipes/pipes.module';
 import { TranslateModule } from '@ngx-translate/core';
+import { GmUpdateModule } from '../../components/gm-update/gm-update.module';
 import { AsicTempBarsModule } from 'src/app/components/asic-temp-bars/asic-temp-bars.module';
 
 @NgModule({
@@ -27,6 +28,7 @@ import { AsicTempBarsModule } from 'src/app/components/asic-temp-bars/asic-temp-
     NbTooltipModule,
     TranslateModule,
     AsicTempBarsModule,
+    GmUpdateModule,
   ],
   providers: [
     SystemService
